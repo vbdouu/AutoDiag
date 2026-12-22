@@ -1,17 +1,17 @@
 package io.github.vbdouu.autodiag.app;
 
-import io.github.vbdouu.autodiag.infrastructure.elm327.Client;
+import io.github.vbdouu.autodiag.infrastructure.elm327.ElmClient;
 import io.github.vbdouu.autodiag.infrastructure.elm327.ResponseParser;
 import io.github.vbdouu.autodiag.infrastructure.elm327.ObdTransport;
-import io.github.vbdouu.autodiag.infrastructure.elm327.Transport;
+import io.github.vbdouu.autodiag.infrastructure.elm327.TcpTransport;
 
 import java.io.IOException;
 
 public class Main {
     public static void main(String[] args) {
-        ObdTransport transport = new Transport("127.0.0.1", 35000);
+        ObdTransport transport = new TcpTransport("127.0.0.1", 35000);
         ResponseParser parser = new ResponseParser();
-        Client client = new Client(transport, parser);
+        ElmClient client = new ElmClient(transport, parser);
 
         try {
             client.connect();
@@ -26,7 +26,7 @@ public class Main {
             try {
                 client.close();
             } catch (IOException e) {
-                System.out.println("Disconnection failed." + e.getMessage());
+                System.out.println("Disconnection failed : " + e.getMessage());
             }
         }
     }

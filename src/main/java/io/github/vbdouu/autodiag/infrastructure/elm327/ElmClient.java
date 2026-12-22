@@ -3,11 +3,11 @@ package io.github.vbdouu.autodiag.infrastructure.elm327;
 import java.io.IOException;
 import java.util.List;
 
-public class Client {
+public class ElmClient {
     private final ObdTransport transport;
     private final ResponseParser parser;
 
-    public Client(ObdTransport transport, ResponseParser parser) {
+    public ElmClient(ObdTransport transport, ResponseParser parser) {
         this.transport = transport;
         this.parser = parser;
     }

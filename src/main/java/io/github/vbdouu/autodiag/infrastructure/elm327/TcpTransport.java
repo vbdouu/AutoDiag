@@ -7,12 +7,12 @@ import java.io.OutputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 
-public class Transport implements ObdTransport{
+public class TcpTransport implements ObdTransport {
     private final String host;
     private final int port;
     private Socket socket;
 
-    public Transport(String host, int port) {
+    public TcpTransport(String host, int port) {
         this.host = host;
         this.port = port;
     }
