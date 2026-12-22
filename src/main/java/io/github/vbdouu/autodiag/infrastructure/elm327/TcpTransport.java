@@ -7,17 +7,18 @@ import java.io.OutputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 
-public class TcpElm327Transport {
+public class TcpTransport implements ObdTransport {
     private final String host;
     private final int port;
     private Socket socket;
 
-    public TcpElm327Transport(String host, int port) {
+    public TcpTransport(String host, int port) {
         this.host = host;
         this.port = port;
     }
 
     // Establish a TCP connection with the adapter.
+    @Override
     public void connect() throws IOException {
         socket = new Socket();
 
@@ -31,6 +32,7 @@ public class TcpElm327Transport {
     }
 
     // Release network resources.
+    @Override
     public void close() throws IOException {
         if (socket != null) {
             socket.close();
@@ -63,6 +65,7 @@ public class TcpElm327Transport {
         throw new IOException("Connection closed before ELM327 prompt.");
     }
 
+    @Override
     public String sendAndRead(String command) throws IOException {
         sendCommand(command);
         return readResponse();

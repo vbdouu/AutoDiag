@@ -1,35 +1,33 @@
 package io.github.vbdouu.autodiag.app;
 
-import io.github.vbdouu.autodiag.infrastructure.elm327.TcpElm327Transport;
+import io.github.vbdouu.autodiag.infrastructure.elm327.ElmClient;
+import io.github.vbdouu.autodiag.infrastructure.elm327.ResponseParser;
+import io.github.vbdouu.autodiag.infrastructure.elm327.ObdTransport;
+import io.github.vbdouu.autodiag.infrastructure.elm327.TcpTransport;
+
 import java.io.IOException;
 
 public class Main {
     public static void main(String[] args) {
-        TcpElm327Transport transport = new TcpElm327Transport("127.0.0.1", 35000);
+        ObdTransport transport = new TcpTransport("127.0.0.1", 35000);
+        ResponseParser parser = new ResponseParser();
+        ElmClient client = new ElmClient(transport, parser);
 
         try {
-            transport.connect();
+            client.connect();
             System.out.println("Connection successful!");
 
-            String response = transport.sendAndRead("ATI");
-            printResponse(response);
+            System.out.println("Adapter : " + String.join(" ", client.requestAdapterInfo()));
+            System.out.println("RPM response: " + String.join(" ", client.requestEngineRpm()));
 
-            String rpmResponse = transport.sendAndRead("010C");
-            printResponse(rpmResponse);
         } catch (IOException e) {
             System.out.println("Communication failed : " + e.getMessage());
         } finally {
             try {
-                transport.close();
+                client.close();
             } catch (IOException e) {
-                System.out.println("Disconnection failed.");
+                System.out.println("Disconnection failed : " + e.getMessage());
             }
         }
-    }
-
-    private static void printResponse(String response) {
-        // Replace CR/CRLF line endings with '\n' for readable console output.
-        String formatted = response.replace("\r\n", "\n").replace("\r", "\n");
-        System.out.println(formatted);
     }
 }
