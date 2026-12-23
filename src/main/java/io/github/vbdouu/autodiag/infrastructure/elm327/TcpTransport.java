@@ -7,6 +7,7 @@ import java.io.OutputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 
+// Handles TCP socket communication with an ELM327 adapter or simulator.
 public class TcpTransport implements ObdTransport {
     private final String host;
     private final int port;
@@ -23,7 +24,7 @@ public class TcpTransport implements ObdTransport {
         socket = new Socket();
 
         socket.connect(
-                new InetSocketAddress(host,port),
+                new InetSocketAddress(host, port),
                 3000
         );
 
