@@ -10,7 +10,18 @@ import java.io.IOException;
 
 public class Main {
     public static void main(String[] args) {
-        ObdTransport transport = new TcpTransport("127.0.0.1", 35000);
+        ConnectionConfig config;
+
+        // Parse and validate host/port from CLI arguments, or fall back to defaults.
+        try {
+            config = ConnectionConfig.fromArgs(args);
+        } catch (IllegalArgumentException e) {
+            System.err.println("Invalid configuration: " + e.getMessage());
+            System.err.println("Usage: AutoDiag [host port]");
+            return;
+        }
+
+        ObdTransport transport = new TcpTransport(config.host(), config.port());
         ResponseParser parser = new ResponseParser();
         ObdDecoder decoder = new ObdDecoder();
         ElmClient client = new ElmClient(transport, parser);
