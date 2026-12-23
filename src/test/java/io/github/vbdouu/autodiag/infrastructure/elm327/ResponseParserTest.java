@@ -5,6 +5,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+// Unit tests for ResponseParser (no network or simulator required).
 class ResponseParserTest {
     private final ResponseParser parser = new ResponseParser();
 
@@ -40,6 +41,7 @@ class ResponseParserTest {
         assertEquals(List.of(), result);
     }
 
+    // Keep error messages so the decoder can handle them instead of ignoring them.
     @Test
     void shouldPreserveNoDataMessage() {
         List<String> result = parser.parse("010C\rNO DATA\r>", "010C");

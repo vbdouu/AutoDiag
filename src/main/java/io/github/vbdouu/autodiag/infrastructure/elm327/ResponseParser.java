@@ -3,6 +3,7 @@ package io.github.vbdouu.autodiag.infrastructure.elm327;
 import java.util.ArrayList;
 import java.util.List;
 
+// Cleans raw ELM327 text output into a list of useful response lines.
 public class ResponseParser {
 
     // Extracts meaningful response lines from a raw ELM327 output.
