@@ -38,6 +38,9 @@ public class Main {
             client.connect();
             System.out.println("Connection successful!");
 
+            client.initialize();
+            System.out.println("Adapter initialized!");
+
             System.out.println("Adapter : " + String.join(" ", client.requestAdapterInfo()));
 
             double rpm = decoder.decodeRpm(client.requestEngineRpm());
