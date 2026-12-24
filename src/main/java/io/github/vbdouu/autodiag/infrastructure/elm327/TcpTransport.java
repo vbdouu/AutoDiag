@@ -3,12 +3,18 @@ package io.github.vbdouu.autodiag.infrastructure.elm327;
 import java.net.Socket;
 import java.io.IOException;
 import java.net.InetSocketAddress;
+import java.net.SocketTimeoutException;
 import java.io.OutputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.concurrent.TimeUnit;
 
 // Handles TCP socket communication with an ELM327 adapter or simulator.
 public class TcpTransport implements ObdTransport {
+    private static final int CONNECT_TIMEOUT_MS = 3000;
+    private static final int RESPONSE_TIMEOUT_MS = 3000;
+    private static final int MAX_RESPONSE_LENGTH = 4096;
+
     private final String host;
     private final int port;
     private Socket socket;
@@ -25,11 +31,11 @@ public class TcpTransport implements ObdTransport {
 
         socket.connect(
                 new InetSocketAddress(host, port),
-                3000
+                CONNECT_TIMEOUT_MS
         );
 
         // Prevent indefinite blocking while reading.
-        socket.setSoTimeout(3000);
+        socket.setSoTimeout(RESPONSE_TIMEOUT_MS);
     }
 
     // Release network resources.
@@ -52,18 +58,43 @@ public class TcpTransport implements ObdTransport {
         InputStream input = socket.getInputStream();
         StringBuilder response = new StringBuilder();
 
-        int data;
+        long startTime = System.nanoTime();
 
-        // Read until the adapter is ready for the next command.
-        while ((data = input.read()) != -1) {
+        long timeoutNanos = TimeUnit.MILLISECONDS.toNanos(RESPONSE_TIMEOUT_MS);
+
+        while (true) {
+
+            // Calculate the remaining time for the entire response.
+            long elapsedNanos = System.nanoTime() - startTime;
+            long remainingNanos = timeoutNanos - elapsedNanos;
+
+            if (remainingNanos <= 0) {
+                throw new SocketTimeoutException("ELM327 response timed out.");
+            }
+
+            // Round up to avoid accidentally setting an unlimited timeout.
+            int remainingMillis = (int) ((remainingNanos + 999_999) / 1_000_000);
+            socket.setSoTimeout(remainingMillis);
+
+            // Read until the adapter is ready for the next command.
+            int data = input.read();
+
+            if (data == -1) {
+                throw new IOException(
+                        "Connection closed before ELM327 prompt.");
+            }
+
             response.append((char) data);
 
             if (data == '>') {
                 return response.toString();
             }
-        }
 
-        throw new IOException("Connection closed before ELM327 prompt.");
+            // Prevent unbounded accumulation of incoming data.
+            if (response.length() >= MAX_RESPONSE_LENGTH) {
+                throw new IOException("ELM327 response exceeds maximum length.");
+            }
+        }
     }
 
     @Override

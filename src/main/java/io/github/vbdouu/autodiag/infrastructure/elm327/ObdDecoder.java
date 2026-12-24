@@ -21,7 +21,6 @@ public class ObdDecoder {
             throw new IllegalArgumentException("RPM data is unavailable.");
         }
 
-        // Remove spaces to validate and extract bytes cleanly.
         String hex = response.replaceAll("\\s+", "");
 
         // Expect header '410C' (response to 010C) followed by two hex bytes (A and B).

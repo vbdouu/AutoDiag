@@ -1,12 +1,11 @@
 package io.github.vbdouu.autodiag.app;
 
-// Holds validated TCP connection parameters (defaults to the local ELM327 simulator).
+// Stores the host and port used to connect to the adapter.
 public record ConnectionConfig(String host, int port) {
 
     private static final String DEFAULT_HOST = "127.0.0.1";
     private static final int DEFAULT_PORT = 35000;
 
-    // Compact constructor: validate fields before the record is initialized.
     public ConnectionConfig {
         if (host == null || host.isBlank()) {
             throw new IllegalArgumentException("Host cannot be empty.");
@@ -17,7 +16,7 @@ public record ConnectionConfig(String host, int port) {
         }
     }
 
-    // Build a config from command-line arguments: none for defaults, or [host, port].
+    // Accepts either no arguments (local simulator defaults) or a host and port.
     public static ConnectionConfig fromArgs(String[] args) {
         if (args.length == 0) {
             return new ConnectionConfig(DEFAULT_HOST, DEFAULT_PORT);

@@ -10,6 +10,13 @@ import java.io.IOException;
 
 public class Main {
     public static void main(String[] args) {
+        int exitCode = run(args);
+        if (exitCode != 0) {
+            System.exit(exitCode);
+        }
+    }
+
+    private static int run(String[] args) {
         ConnectionConfig config;
 
         // Parse and validate host/port from CLI arguments, or fall back to defaults.
@@ -18,35 +25,40 @@ public class Main {
         } catch (IllegalArgumentException e) {
             System.err.println("Invalid configuration: " + e.getMessage());
             System.err.println("Usage: AutoDiag [host port]");
-            return;
+            return 1;
         }
 
         ObdTransport transport = new TcpTransport(config.host(), config.port());
         ResponseParser parser = new ResponseParser();
         ObdDecoder decoder = new ObdDecoder();
         ElmClient client = new ElmClient(transport, parser);
+        int exitCode = 0;
 
         try {
             client.connect();
             System.out.println("Connection successful!");
 
-            // Join parsed lines into a single readable string.
             System.out.println("Adapter : " + String.join(" ", client.requestAdapterInfo()));
 
             double rpm = decoder.decodeRpm(client.requestEngineRpm());
             System.out.println("Engine RPM: " + rpm + " rpm");
 
         } catch (IOException e) {
-            System.out.println("Communication failed : " + e.getMessage());
+            System.err.println("Communication failed : " + e.getMessage());
+            exitCode = 1;
         } catch (IllegalArgumentException e) {
-            System.out.println("Decoding failed: " + e.getMessage());
+            System.err.println("Decoding failed: " + e.getMessage());
+            exitCode = 1;
         } finally {
             // Always close the connection, even if an error occurred.
             try {
                 client.close();
             } catch (IOException e) {
-                System.out.println("Disconnection failed : " + e.getMessage());
+                System.err.println("Disconnection failed : " + e.getMessage());
+                exitCode = 1;
             }
         }
+
+        return exitCode;
     }
 }
