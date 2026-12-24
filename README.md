@@ -30,7 +30,7 @@ mvn clean package
 Start the ELM327 emulator on port 35000 before running AutoDiag.
 
 ```bash
-java -cp target/autodiag-0.1.0-SNAPSHOT.jar io.github.vbdouu.autodiag.app.Main
+java -cp target/autodiag-0.1.0.jar io.github.vbdouu.autodiag.app.Main
 ```
 
 The default connection is `127.0.0.1:35000`.
@@ -38,7 +38,7 @@ The default connection is `127.0.0.1:35000`.
 A custom host and port can be specified:
 
 ```bash
-java -cp target/autodiag-0.1.0-SNAPSHOT.jar io.github.vbdouu.autodiag.app.Main 127.0.0.1 35000
+java -cp target/autodiag-0.1.0.jar io.github.vbdouu.autodiag.app.Main 127.0.0.1 35000
 ```
 
 ## Tests
@@ -51,8 +51,13 @@ Tests cover connection configuration, response parsing, RPM decoding and TCP com
 
 ## Project status
 
-**Version 0.1.0 — In development.**
+**Version 0.1.0 — Console prototype.**
 
 AutoDiag is currently tested with an ELM327 simulator.
 
 Real vehicle compatibility has not yet been validated. The project is designed for read-only automotive diagnostics.
+
+## License
+
+This project is licensed under the MIT License.
+See the [LICENSE](LICENSE) file for details.
