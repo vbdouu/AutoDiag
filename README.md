@@ -1,23 +1,58 @@
+
 # AutoDiag
 
 AutoDiag is a Java-based automotive diagnostic tool designed to communicate with ELM327 adapters using the OBD-II standard.
 
 ## Current features
 
-- TCP connection management.
-- ELM327 command transmission.
-- Response reception.
-- Basic communication error handling.
+- Configurable TCP connection.
+- ELM327 adapter identification.
+- OBD-II response parsing.
+- Engine RPM reading and decoding (PID 010C).
+- Connection and global response timeouts.
+- Response size validation.
+- Communication error handling.
 
-## Technologies
+## Requirements
 
 - Java 21
 - Maven
-- TCP/IP
-- ELM327 Emulator
+- ELM327 emulator or compatible TCP adapter
+
+## Build
+
+```bash
+mvn clean package
+```
+
+## Run
+
+Start the ELM327 emulator on port 35000 before running AutoDiag.
+
+```bash
+java -cp target/autodiag-0.1.0-SNAPSHOT.jar io.github.vbdouu.autodiag.app.Main
+```
+
+The default connection is `127.0.0.1:35000`.
+
+A custom host and port can be specified:
+
+```bash
+java -cp target/autodiag-0.1.0-SNAPSHOT.jar io.github.vbdouu.autodiag.app.Main 127.0.0.1 35000
+```
+
+## Tests
+
+```bash
+mvn test
+```
+
+Tests cover connection configuration, response parsing, RPM decoding and TCP communication.
 
 ## Project status
 
-**Version 0.1.0** — In development.
+**Version 0.1.0 — In development.**
 
-Currently tested with an ELM327 simulator. Real vehicle testing is planned for future releases.
+AutoDiag is currently tested with an ELM327 simulator.
+
+Real vehicle compatibility has not yet been validated. The project is designed for read-only automotive diagnostics.

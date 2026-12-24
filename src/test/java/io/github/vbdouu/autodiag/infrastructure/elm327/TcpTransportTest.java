@@ -7,8 +7,12 @@ import org.junit.jupiter.api.Test;
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.ServerSocket;
+import java.net.SocketTimeoutException;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -92,5 +96,40 @@ class TcpTransportTest {
         assertEquals(
                 "ELM327 response exceeds maximum length.",
                 exception.getMessage());
+    }
+
+    @Test
+    void shouldTimeoutWhenPromptIsMissing() throws IOException {
+        sendResponse("41 0C 14 5F");
+
+        assertThrows(
+                SocketTimeoutException.class,
+                () -> transport.sendAndRead("010C"));
+    }
+
+    @Test
+    void shouldEnforceGlobalResponseTimeout() throws Exception {
+        peer.setSoTimeout(5000);
+
+        try (var executor = Executors.newSingleThreadExecutor()) {
+
+            var sender = executor.submit(() -> {
+                peer.getInputStream().readNBytes(5);
+
+                for (int i = 0; i < 8; i++) {
+                    sendResponse("A");
+                    Thread.sleep(500);
+                }
+
+                sendResponse(">");
+                return null;
+            });
+
+            assertThrows(
+                    SocketTimeoutException.class,
+                    () -> transport.sendAndRead("010C"));
+
+            sender.get(6, TimeUnit.SECONDS);
+        }
     }
 }
