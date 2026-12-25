@@ -35,7 +35,7 @@ mvn clean package
 Start the ELM327 emulator on port 35000 before running OBDPeek.
 
 ```bash
-java -cp target/obdpeek-0.2.0.jar org.obdpeek.app.Main
+java -cp target/obdpeek-0.3.0-SNAPSHOT.jar org.obdpeek.app.Main
 ```
 
 The default connection is `127.0.0.1:35000`.
@@ -43,7 +43,7 @@ The default connection is `127.0.0.1:35000`.
 A custom host and port can be specified:
 
 ```bash
-java -cp target/obdpeek-0.2.0.jar org.obdpeek.app.Main 127.0.0.1 35000
+java -cp target/obdpeek-0.3.0-SNAPSHOT.jar org.obdpeek.app.Main 127.0.0.1 35000
 ```
 
 ## Tests
@@ -66,9 +66,11 @@ for manual integration test procedures and results.
 
 ## Project status
 
-**Version 0.2.0 — ELM327 protocol and validation.**
+**Latest release: v0.2.0 — ELM327 protocol and validation.**
 
-Maven coordinates are `org.obdpeek:obdpeek:0.2.0`.
+**In development: v0.3.0-SNAPSHOT — Domain model and PID discovery.**
+
+Maven coordinates are `org.obdpeek:obdpeek:0.3.0-SNAPSHOT`.
 OBDPeek is currently tested with an ELM327 simulator.
 
 Real vehicle compatibility has not yet been validated.

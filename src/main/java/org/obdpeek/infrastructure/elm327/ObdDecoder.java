@@ -1,6 +1,7 @@
 package org.obdpeek.infrastructure.elm327;
 
 import java.util.List;
+import org.obdpeek.domain.PidDefinition;
 
 // Converts parsed OBD-II hexadecimal responses into real measurements.
 public class ObdDecoder {
@@ -23,8 +24,13 @@ public class ObdDecoder {
 
         String hex = response.replaceAll("\\s+", "");
 
-        // Expect header '410C' (response to 010C) followed by two hex bytes (A and B).
-        if (!hex.matches("(?i)410C[0-9A-F]{4}")) {
+        PidDefinition pid = PidDefinition.ENGINE_RPM;
+
+        // Each byte is encoded as two hex characters in the OBD-II reply.
+        String expectedFormat = "(?i)" + pid.mode01ResponsePrefix()
+                + "[0-9A-F]{" + (pid.dataBytes() * 2) + "}";
+
+        if (!hex.matches(expectedFormat)) {
             throw new IllegalArgumentException("Invalid RPM response : " + response);
         }
 

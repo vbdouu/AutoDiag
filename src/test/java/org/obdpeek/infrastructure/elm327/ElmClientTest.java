@@ -54,7 +54,9 @@ class ElmClientTest {
             "ATI\r010C",
             "010C ",
             " 010C",
-            "010C\nATI"
+            "010C\nATI",
+            "0104", "0105", "010B", "010D", "010F",
+            "0110", "0111", "0123", "0142",
     })
     void shouldRejectUnauthorizedCommand(String command) {
 

@@ -7,6 +7,7 @@ import java.util.OptionalDouble;
 import java.util.ArrayList;
 import java.util.Locale;
 import org.obdpeek.infrastructure.elm327.ObdResponseException.Reason;
+import org.obdpeek.domain.PidDefinition;
 
 // High-level client that sends ELM327 commands and returns parsed responses.
 public class ElmClient {
@@ -15,7 +16,7 @@ public class ElmClient {
     private static final Set<String> ALLOWED_COMMANDS = Set.of(
             "ATZ", "ATE0", "ATL0", "ATS0",
             "ATH0", "ATCAF1", "ATM0", "ATTP0",
-            "ATI", "010C",
+            "ATI", PidDefinition.ENGINE_RPM.mode01Command(),
             "ATDP", "ATDPN", "ATRV"
     );
 
@@ -135,7 +136,7 @@ public class ElmClient {
 
     // Request engine speed in RPM (mode 01, PID 0C).
     public List<String> requestEngineRpm() throws IOException {
-        return executeObdCommand("010C");
+        return executeObdCommand(PidDefinition.ENGINE_RPM.mode01Command());
     }
 
     // Ensure ATZ/ATI returns a single line starting with the ELM327 prefix.
