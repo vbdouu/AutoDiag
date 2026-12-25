@@ -1,11 +1,11 @@
-package io.github.vbdouu.autodiag.app;
+package org.obdpeek.app;
 
-import io.github.vbdouu.autodiag.infrastructure.elm327.ElmClient;
-import io.github.vbdouu.autodiag.infrastructure.elm327.ResponseParser;
-import io.github.vbdouu.autodiag.infrastructure.elm327.ObdTransport;
-import io.github.vbdouu.autodiag.infrastructure.elm327.ObdDecoder;
-import io.github.vbdouu.autodiag.infrastructure.elm327.TcpTransport;
-import io.github.vbdouu.autodiag.infrastructure.elm327.ObdResponseException;
+import org.obdpeek.infrastructure.elm327.ElmClient;
+import org.obdpeek.infrastructure.elm327.ResponseParser;
+import org.obdpeek.infrastructure.elm327.ObdTransport;
+import org.obdpeek.infrastructure.elm327.ObdDecoder;
+import org.obdpeek.infrastructure.elm327.TcpTransport;
+import org.obdpeek.infrastructure.elm327.ObdResponseException;
 
 import java.io.IOException;
 
@@ -25,7 +25,7 @@ public class Main {
             config = ConnectionConfig.fromArgs(args);
         } catch (IllegalArgumentException e) {
             System.err.println("Invalid configuration: " + e.getMessage());
-            System.err.println("Usage: AutoDiag [host port]");
+            System.err.println("Usage: OBDPeek [host port]");
             return 1;
         }
 

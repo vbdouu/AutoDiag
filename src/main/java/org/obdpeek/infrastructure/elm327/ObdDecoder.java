@@ -1,4 +1,4 @@
-package io.github.vbdouu.autodiag.infrastructure.elm327;
+package org.obdpeek.infrastructure.elm327;
 
 import java.util.List;
 

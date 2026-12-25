@@ -1,4 +1,4 @@
-package io.github.vbdouu.autodiag.infrastructure.elm327;
+package org.obdpeek.infrastructure.elm327;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -6,7 +6,7 @@ import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.junit.jupiter.params.provider.CsvSource;
 
-import io.github.vbdouu.autodiag.infrastructure.elm327.ObdResponseException.Reason;
+import org.obdpeek.infrastructure.elm327.ObdResponseException.Reason;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;

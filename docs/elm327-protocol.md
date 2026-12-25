@@ -1,10 +1,10 @@
 # ELM327 Communication Profile
 
-Introduced in AutoDiag v0.2.0.
+Introduced in OBDPeek v0.2.0.
 
 ## Overview
 
-AutoDiag communicates with an ELM327-compatible adapter
+OBDPeek communicates with an ELM327-compatible adapter
 over TCP to perform read-only OBD-II diagnostics.
 
 The adapter acts as an intermediary between the application

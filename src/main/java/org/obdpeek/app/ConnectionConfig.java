@@ -1,4 +1,4 @@
-package io.github.vbdouu.autodiag.app;
+package org.obdpeek.app;
 
 // Stores the host and port used to connect to the adapter.
 public record ConnectionConfig(String host, int port) {

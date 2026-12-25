@@ -1,4 +1,4 @@
-package io.github.vbdouu.autodiag.infrastructure.elm327;
+package org.obdpeek.infrastructure.elm327;
 
 import java.io.IOException;
 import java.util.List;
@@ -6,7 +6,7 @@ import java.util.Set;
 import java.util.OptionalDouble;
 import java.util.ArrayList;
 import java.util.Locale;
-import io.github.vbdouu.autodiag.infrastructure.elm327.ObdResponseException.Reason;
+import org.obdpeek.infrastructure.elm327.ObdResponseException.Reason;
 
 // High-level client that sends ELM327 commands and returns parsed responses.
 public class ElmClient {

@@ -1,4 +1,4 @@
-package io.github.vbdouu.autodiag.app;
+package org.obdpeek.app;
 
 import org.junit.jupiter.api.Test;
 
