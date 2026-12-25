@@ -93,6 +93,67 @@ class ElmClientTest {
                 transport.commands);
     }
 
+    @Test
+    void shouldReadProtocolInformation() throws IOException {
+        assertEquals(
+                "AUTO, ISO 15765-4 (CAN 11/500)",
+                client.requestProtocolDescription());
+
+        assertEquals("A6", client.requestProtocolNumber());
+
+        assertEquals(
+                List.of("ATDP", "ATDPN"),
+                transport.commands);
+    }
+
+    @Test
+    void shouldReadAdapterVoltage() throws IOException {
+        var voltage = client.requestAdapterVoltage();
+
+        assertTrue(voltage.isPresent());
+        assertEquals(13.4, voltage.getAsDouble());
+        assertEquals(List.of("ATRV"), transport.commands);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"?", "NO DATA"})
+    void shouldHandleUnavailableVoltage(String response)
+            throws IOException {
+
+        transport.customResponses.put("ATRV", response + "\r>");
+
+        assertTrue(client.requestAdapterVoltage().isEmpty());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"abcV", "12", ""})
+    void shouldRejectInvalidVoltage(String response) {
+        transport.customResponses.put("ATRV", response + "\r>");
+
+        assertThrows(
+                IOException.class,
+                client::requestAdapterVoltage);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"0", "A0", "ZZ"})
+    void shouldRejectInvalidProtocolNumber(String response) {
+        transport.customResponses.put("ATDPN", response + "\r>");
+
+        assertThrows(
+                IOException.class,
+                client::requestProtocolNumber);
+    }
+
+    @Test
+    void shouldRejectInvalidProtocolDescription() {
+        transport.customResponses.put("ATDP", "?\r>");
+
+        assertThrows(
+                IOException.class,
+                client::requestProtocolDescription);
+    }
+
     private static class SpyTransport implements ObdTransport {
 
         private final List<String> commands = new ArrayList<>();
@@ -116,11 +177,12 @@ class ElmClientTest {
 
             return switch (command) {
                 case "ATZ", "ATI" -> "ELM327 v1.5\r>";
-
                 case "ATE0", "ATL0", "ATS0", "ATH0",
                      "ATCAF1", "ATM0", "ATTP0" -> "OK\r>";
-
                 case "010C" -> "41 0C 14 5F\r>";
+                case "ATDP" -> "AUTO, ISO 15765-4 (CAN 11/500)\r>";
+                case "ATDPN" -> "A6\r>";
+                case "ATRV" -> "13.4V\r>";
 
                 default -> "?\r>";
             };

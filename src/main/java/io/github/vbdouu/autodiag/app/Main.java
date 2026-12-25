@@ -38,6 +38,7 @@ public class Main {
             client.connect();
             System.out.println("Connection successful!");
 
+            // Reset and configure the adapter before sending diagnostic requests.
             client.initialize();
             System.out.println("Adapter initialized!");
 
@@ -45,6 +46,18 @@ public class Main {
 
             double rpm = decoder.decodeRpm(client.requestEngineRpm());
             System.out.println("Engine RPM: " + rpm + " rpm");
+
+            // Query protocol after a valid OBD response so auto-detection has settled.
+            System.out.println("Protocol: " + client.requestProtocolDescription());
+            System.out.println("Protocol number: " + client.requestProtocolNumber());
+
+            var voltage = client.requestAdapterVoltage();
+
+            if (voltage.isPresent()) {
+                System.out.println("Adapter voltage: " + voltage.getAsDouble() + " V");
+            } else {
+                System.out.println("Adapter voltage: unavailable");
+            }
 
         } catch (IOException e) {
             System.err.println("Communication failed : " + e.getMessage());
