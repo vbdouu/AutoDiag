@@ -5,6 +5,7 @@ import io.github.vbdouu.autodiag.infrastructure.elm327.ResponseParser;
 import io.github.vbdouu.autodiag.infrastructure.elm327.ObdTransport;
 import io.github.vbdouu.autodiag.infrastructure.elm327.ObdDecoder;
 import io.github.vbdouu.autodiag.infrastructure.elm327.TcpTransport;
+import io.github.vbdouu.autodiag.infrastructure.elm327.ObdResponseException;
 
 import java.io.IOException;
 
@@ -42,7 +43,7 @@ public class Main {
             client.initialize();
             System.out.println("Adapter initialized!");
 
-            System.out.println("Adapter : " + String.join(" ", client.requestAdapterInfo()));
+            System.out.println("Adapter : " + client.requestAdapterInfo());
 
             double rpm = decoder.decodeRpm(client.requestEngineRpm());
             System.out.println("Engine RPM: " + rpm + " rpm");
@@ -59,6 +60,9 @@ public class Main {
                 System.out.println("Adapter voltage: unavailable");
             }
 
+        } catch (ObdResponseException e) {
+            System.err.println("OBD response [" + e.getReason() + "]: " + e.getMessage());
+            exitCode = 1;
         } catch (IOException e) {
             System.err.println("Communication failed : " + e.getMessage());
             exitCode = 1;

@@ -4,7 +4,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.CsvSource;
 
+import io.github.vbdouu.autodiag.infrastructure.elm327.ObdResponseException.Reason;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -23,7 +25,7 @@ class ElmClientTest {
     @Test
     void shouldAllowAdapterInfoCommand() throws IOException {
         assertEquals(
-                List.of("ELM327 v1.5"),
+                "ELM327 v1.5",
                 client.requestAdapterInfo());
 
         assertEquals(List.of("ATI"), transport.commands);
@@ -152,6 +154,119 @@ class ElmClientTest {
         assertThrows(
                 IOException.class,
                 client::requestProtocolDescription);
+    }
+
+    @Test
+    void shouldReadRpmAfterSearching() throws IOException {
+        transport.customResponses.put(
+                "010C", "SEARCHING...\r410C145F\r>");
+
+        assertEquals(
+                List.of("410C145F"),
+                client.requestEngineRpm());
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "NO DATA, NO_DATA",
+            "UNABLE TO CONNECT, UNABLE_TO_CONNECT",
+            "CAN ERROR, CAN_ERROR",
+            "STOPPED, STOPPED",
+            "?, ADAPTER_ERROR",
+            "BUS ERROR, ADAPTER_ERROR"
+    })
+    void shouldIdentifyObdErrors(String response, Reason reason) {
+
+        transport.customResponses.put("010C", response + "\r>");
+
+        ObdResponseException exception = assertThrows(
+                ObdResponseException.class,
+                client::requestEngineRpm);
+
+        assertEquals(reason, exception.getReason());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "SEARCHING..."})
+    void shouldRejectIncompleteObdResponse(String response) {
+
+        transport.customResponses.put("010C", response + "\r>");
+
+        ObdResponseException exception = assertThrows(
+                ObdResponseException.class,
+                client::requestEngineRpm);
+
+        assertEquals(
+                Reason.INCOMPLETE_RESPONSE,
+                exception.getReason());
+    }
+
+    @Test
+    void shouldRejectIncompleteRpmData() {
+
+        transport.customResponses.put("010C", "410C14\r>");
+
+        ObdDecoder decoder = new ObdDecoder();
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> decoder.decodeRpm(client.requestEngineRpm()));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"7F 01", "7F 02 11"})
+    void shouldRejectInvalidNegativeResponse(String response) {
+
+        transport.customResponses.put("010C", response + "\r>");
+
+        ObdResponseException exception = assertThrows(
+                ObdResponseException.class,
+                client::requestEngineRpm);
+
+        assertEquals(
+                Reason.INVALID_RESPONSE,
+                exception.getReason());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"7F 01 11", "7F0111"})
+    void shouldIdentifyNegativeObdResponse(String response) {
+
+        transport.customResponses.put("010C", response + "\r>");
+
+        ObdResponseException exception = assertThrows(
+                ObdResponseException.class,
+                client::requestEngineRpm);
+
+        assertEquals(
+                Reason.NEGATIVE_RESPONSE,
+                exception.getReason());
+
+        assertTrue(exception.getMessage().contains("NRC 0x11"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "?", "NO DATA"})
+    void shouldRejectInvalidAdapterInfo(String response) {
+
+        transport.customResponses.put("ATI", response + "\r>");
+
+        assertThrows(
+                IOException.class,
+                client::requestAdapterInfo);
+    }
+
+    @Test
+    void shouldHandleNoDataAfterSearching() {
+
+        transport.customResponses.put(
+                "010C", "SEARCHING...\rNO DATA\r>");
+
+        ObdResponseException exception = assertThrows(
+                ObdResponseException.class,
+                client::requestEngineRpm);
+
+        assertEquals(Reason.NO_DATA, exception.getReason());
     }
 
     private static class SpyTransport implements ObdTransport {

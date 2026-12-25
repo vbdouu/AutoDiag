@@ -4,9 +4,13 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Set;
 import java.util.OptionalDouble;
+import java.util.ArrayList;
+import java.util.Locale;
+import io.github.vbdouu.autodiag.infrastructure.elm327.ObdResponseException.Reason;
 
 // High-level client that sends ELM327 commands and returns parsed responses.
 public class ElmClient {
+
     // Whitelist of read-only commands allowed to reach the adapter.
     private static final Set<String> ALLOWED_COMMANDS = Set.of(
             "ATZ", "ATE0", "ATL0", "ATS0",
@@ -29,16 +33,6 @@ public class ElmClient {
 
     public void close() throws IOException {
         transport.close();
-    }
-
-    // Request adapter identification (ATI).
-    public List<String> requestAdapterInfo() throws IOException {
-        return executeCommand("ATI");
-    }
-
-    // Request engine speed in RPM (mode 01, PID 0C).
-    public List<String> requestEngineRpm() throws IOException {
-        return executeCommand("010C");
     }
 
     // Send the command and return the cleaned response lines.
@@ -64,13 +58,7 @@ public class ElmClient {
 
     // Reset the adapter and set a predictable response format before querying the vehicle.
     public void initialize() throws IOException {
-        List<String> resetResponse = executeCommand("ATZ");
-
-        // Match the ELM327 prefix so different firmware versions stay supported.
-        if (resetResponse.size() != 1 || !resetResponse.getFirst().startsWith("ELM327")) {
-            throw new IOException("Adapter reset failed: " + resetResponse);
-        }
-
+        requireAdapterIdentity("ATZ");
         requireOk("ATE0");   // Disable command echo.
         requireOk("ATL0");   // Disable extra linefeeds.
         requireOk("ATS0");   // Omit spaces in OBD hex responses.
@@ -138,5 +126,80 @@ public class ElmClient {
         }
 
         return OptionalDouble.of(voltage);
+    }
+
+    // Request adapter identification (ATI).
+    public String requestAdapterInfo() throws IOException {
+        return requireAdapterIdentity("ATI");
+    }
+
+    // Request engine speed in RPM (mode 01, PID 0C).
+    public List<String> requestEngineRpm() throws IOException {
+        return executeObdCommand("010C");
+    }
+
+    // Ensure ATZ/ATI returns a single line starting with the ELM327 prefix.
+    private String requireAdapterIdentity(String command) throws IOException {
+        String identity = requireSingleLine(command);
+
+        if (!identity.startsWith("ELM327")) {
+            throw new IOException("Invalid adapter identity: " + identity);
+        }
+
+        return identity;
+    }
+
+    // Execute an OBD-II request and classify ELM327 status messages or 7F rejections.
+    private List<String> executeObdCommand(String command) throws IOException {
+        List<String> response = executeCommand(command);
+        List<String> data = new ArrayList<>();
+
+        for (String line : response) {
+            // Use Locale.ROOT so case folding does not depend on the OS locale.
+            String status = line.toUpperCase(Locale.ROOT);
+
+            switch (status) {
+                case "SEARCHING..." -> {
+                    // Normal status printed during auto protocol detection; wait for actual data.
+                    continue;
+                }
+                case "NO DATA" ->
+                        throw new ObdResponseException(Reason.NO_DATA, command + ": " + line);
+                case "UNABLE TO CONNECT" ->
+                        throw new ObdResponseException(Reason.UNABLE_TO_CONNECT, command + ": " + line);
+                case "CAN ERROR" ->
+                        throw new ObdResponseException(Reason.CAN_ERROR, command + ": " + line);
+                case "STOPPED" ->
+                        throw new ObdResponseException(Reason.STOPPED, command + ": " + line);
+                case "?", "BUS ERROR", "DATA ERROR", "BUFFER FULL", "ERROR" ->
+                        throw new ObdResponseException(Reason.ADAPTER_ERROR, command + ": " + line);
+                default -> {
+                    String hex = line.replaceAll("\\s+", "").toUpperCase(Locale.ROOT);
+
+                    // 0x7F marks a negative ECU response: 7F <service> <NRC>.
+                    if (hex.startsWith("7F")) {
+                        if (!hex.matches("7F[0-9A-F]{4}") || !hex.substring(2, 4).equals(command.substring(0, 2))) {
+                            throw new ObdResponseException(
+                                    Reason.INVALID_RESPONSE,
+                                    "Invalid negative response: " + line);
+                        }
+
+                        String nrc = hex.substring(4, 6);
+                        throw new ObdResponseException(
+                                Reason.NEGATIVE_RESPONSE,
+                                "ECU rejected " + command + " (NRC 0x" + nrc + ")");
+                    }
+
+                    data.add(line);
+                }
+            }
+        }
+
+        // Catch empty responses or lone "SEARCHING..." lines with no trailing data.
+        if (data.isEmpty()) {
+            throw new ObdResponseException(Reason.INCOMPLETE_RESPONSE, "No OBD data received for " + command);
+        }
+
+        return data;
     }
 }
